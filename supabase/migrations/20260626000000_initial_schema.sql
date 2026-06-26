@@ -309,6 +309,33 @@ create policy "Viewers read transactions" on inventory_transactions for select u
   exists(select 1 from profiles where auth_user_id = auth.uid() and role = 'viewer')
 );
 
+-- Admin policy for profiles
+create policy "Admins see all profiles" on profiles for all using(
+  exists(select 1 from profiles where auth_user_id = auth.uid() and role = 'admin')
+);
+
 -- Realtime: enable for tables that need live updates
 alter publication supabase_realtime add table inventory_transactions;
 alter publication supabase_realtime add table inventory;
+
+-- ============================================================
+-- Seed Data
+-- ============================================================
+
+insert into warehouses (id, name, location) values
+  ('00000000-0000-0000-0000-000000000001', 'Warehouse A', 'Building 1');
+
+insert into locations (id, warehouse_id, code) values
+  ('00000000-0000-0000-0000-000000000010', '00000000-0000-0000-0000-000000000001', 'A-01-01'),
+  ('00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000001', 'A-01-02'),
+  ('00000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000001', 'A-02-01');
+
+insert into products (id, sku, name, category, unit) values
+  ('00000000-0000-0000-0000-000000000100', 'SKU-1001', 'Steel Bolt M8', 'Fasteners', 'pcs'),
+  ('00000000-0000-0000-0000-000000000101', 'SKU-2041', 'Bearing 6205', 'Bearings', 'pcs'),
+  ('00000000-0000-0000-0000-000000000102', 'SKU-3102', 'Rubber Seal 25mm', 'Seals', 'pcs');
+
+insert into inventory (product_id, warehouse_id, location_id, quantity) values
+  ('00000000-0000-0000-0000-000000000100', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000010', 500),
+  ('00000000-0000-0000-0000-000000000101', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000011', 3),
+  ('00000000-0000-0000-0000-000000000102', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000012', 2000);
